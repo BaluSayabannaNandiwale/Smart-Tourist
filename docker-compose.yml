@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  smart-tourist-safety:
+    build: .
+    container_name: smart-tourist-safety-system
+    environment:
+      - PYTHONPATH=/app
+      - DISPLAY=:99
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    networks:
+      - tourist-safety-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import modules.blockchain_id; print('OK')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Optional: Add a web dashboard service in the future
+  # dashboard:
+  #   build: ./web-dashboard
+  #   ports:
+  #     - "8080:8080"
+  #   depends_on:
+  #     - smart-tourist-safety
+  #   networks:
+  #     - tourist-safety-network
+
+networks:
+  tourist-safety-network:
+    driver: bridge
+
+volumes:
+  tourist-data:
+    driver: local
+  tourist-logs:
+    driver: local
